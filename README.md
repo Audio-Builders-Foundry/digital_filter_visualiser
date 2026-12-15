@@ -1,4 +1,4 @@
-# Digital Filter Visualiser
+# Digital Filter Visualiser 
 
 [![Version](https://img.shields.io/badge/version-0.1.0-blue)](https://github.com/Audio-Builders-Foundry/digital_filter_visualiser)
 [![License?](https://img.shields.io/badge/license-AGPLv3-green)](LICENSE)
@@ -87,13 +87,32 @@ Level slider | Adjust the audio playback level
 
 #### Complex Plane Editor
 
-- Dragging:
+- Adding roots:
+
+Use **Right-click** for adding a pole, and **Ctrl+Right-click** for adding a zero.
+
+You can also press the **ADD ZERO** button to add a zero at (1; 0).
+
+- Moving roots:
 
 The **Complex Plane Editor** allows users to move poles and zeros by dragging them.  Poles and zeros can also be merged by dropping them onto one another. Zeros can be dragged outside the unit circle, but poles cannot. 
 
+There are three lock modes for moving the roots. Each of them corresponds to a dedicated button.
+The **NONE** mode is enabled by default and allows you to move a root freely in any direction.
+Use **MAGN.** mode to lock the root's magnitude.
+Use **ANGLE** mode to lock the root's argument.
+
+Roots that have a non-zero imaginary part are always created and moved together with their complex-conjugate pairs.
+
+If a root approaches the real axis, the axis changes color. If the mouse button is released at this point, the root will "fall" onto the axis together with its complex-conjugate pair, and its imaginary part will be set to zero. However, the order of the root will not be added to the order of its complex-conjugate pair. Conversely, when a root is moved so that its imaginary part becomes non-zero, its complex-conjugate pair is created with the same order. Therefore, in both cases, the total order of the poles changes. 
+
 - Modifying root order:
 
-Each root has individual `+`, `-`, and `X` buttons. Plus (`+`) increases the root order by one, and minus (`-`) decreases the root order by one. If the order of the root is one, further reducing the order of the root completely erases the root. So does the `X` button for roots of any arbitrary order. However, as the total order of zeros can never exceed the total order of poles, any action that would violate this constraint is therefore prohibited and automatically aborted.
+Each root has individual `+`, `-`, and `X` buttons. Plus (`+`) increases the root order by one, and minus (`-`) decreases the root order by one. If the order of the root is one, further reducing the order of the root completely erases the root. So does the `X` button for roots of any arbitrary order. However, the total order of zeros can never exceed the total order of poles. In order to preserve this, it is impossible to reduce the total order of poles to a value less than the total order of zeros. Besides that, additional poles at zero are automatically added if the total order of zeros increases to a value exceeding the total order of poles.
+
+- Moving a plot:
+
+Click and drag a plot for moving, use mouse wheel for changing its scale.
 
 #### Coefficients Table Editor 
 

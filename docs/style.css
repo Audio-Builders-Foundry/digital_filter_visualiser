@@ -33,7 +33,7 @@ h1 {
     flex-flow: column wrap;
 
     color: #ffeef2;
-    font-size: 1.7em;
+    font-size: 1.4em;
 
     padding-bottom: 0.5em;
     padding-top: 0;
@@ -51,13 +51,13 @@ h2 {
     padding-right: 1em;
     padding-top: 0;
 
-    color: #ffeef2;
+    color: #edd3c4;
 
     font-weight: 600;
     font-size: 1.2em;
 
     margin-top: 0;
-    margin-bottom: 2em;
+    margin-bottom: 1em;
 }
 
 
@@ -66,27 +66,53 @@ h3 {
     justify-content: center;
     flex-flow: column wrap;
 
+    font-style: italic;
+
     padding-left: 1em;
     padding-right: 1em;
-
-    margin: 0.4em auto;
 
     color: #edd3c4;
 
     font-weight: 400;
-    font-size: 1.3em;
+    font-size: 1.1em;
 
     padding-top: 0.4em;
     padding-bottom: 0.4em;
-
-    min-width: 7em;
-    max-width: 10em;
 
     margin-top: 2em;
     margin-bottom: -0.3em;
 }
 
+#filter-name {
+    display: flex;
+    justify-content: center;
+    flex-flow: column wrap;
 
+    color: #ffeef2;
+    font-size: 2.3em;
+
+    margin-top: 0;
+    margin-bottom: 0.4em;
+    padding-bottom: 0;
+    padding-top: 0;
+
+}
+
+#poster-title {
+    display: flex;
+    justify-content: center;
+    flex-flow: column wrap;
+
+    color: #ffeef2;
+    font-size: 1.6em;
+
+    margin-top: 0;
+    margin-bottom: 0;
+
+    padding-bottom: 0.5em;
+    padding-top: 0;
+
+}
 
 .abstract {
 
@@ -97,8 +123,10 @@ h3 {
 
     background-color: #000;
 
-    padding-left: 1em;
-    padding-right: 1em;
+    padding-left: 2em;
+    padding-right: 2em;
+    padding-top: 0.4em;
+    padding-bottom: 0.4em;
 
     margin: 0.4em auto;
 
@@ -107,11 +135,8 @@ h3 {
     font-weight: 200;
     font-size: 1.1em;
 
-    padding-top: 0.4em;
-    padding-bottom: 0.4em;
-
     min-width: 7em;
-    max-width: 33em;
+    max-width: 58em;
 
     margin-top: 0.4em;
     margin-bottom: 2em;
@@ -126,10 +151,11 @@ h3 {
 
     text-align: center;
 
-    background: linear-gradient(#969390, #585755);
+    background: linear-gradient(#dddddd, #777777);
 
-    padding-left: 0em;
-    padding-right: 0em;
+    position: relative;
+    padding-left: 2em;
+    padding-right: 2em;
 
     margin: 0;
 
@@ -145,6 +171,72 @@ h3 {
     margin-bottom: 0;
 
     border-radius: 8px;
+}
+
+
+/* Screws */
+.mini-header::before,
+.mini-header::after {
+    content: "";
+    position: absolute;
+
+    top: 50%;
+    transform: translateY(-50%);
+
+    width: 10px;
+    height: 10px;
+
+    border-radius: 50%;
+
+    background:
+    linear-gradient(
+        45deg,
+        transparent 43%,
+        #444 44%,
+        #444 55%,
+        transparent 56%
+    ),
+    linear-gradient(135deg, #eee, #777);
+    border: 1px solid #666;
+
+    box-shadow:
+        inset 1px 1px 2px rgba(255,255,255,0.7),
+        inset -1px -1px 2px rgba(0,0,0,0.5),
+        1px 1px 2px rgba(0,0,0,0.4);
+}
+
+/* Left screw */
+.mini-header::before {
+    left: 10px;
+    transform: translateY(-50%) rotate(-20deg);
+}
+
+/* Right screw */
+.mini-header::after {
+    right: 10px;
+    transform: translateY(-50%) rotate(25deg);
+}
+
+
+
+
+.fig {
+
+    display: flex;
+    justify-content: center;
+    flex-flow: column wrap;
+
+    text-align: center;
+    font-size: 0.8em;
+
+}
+
+.diagram {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding-left: 2em;
+    padding-right: 2em;
 }
 
 .tooltip {

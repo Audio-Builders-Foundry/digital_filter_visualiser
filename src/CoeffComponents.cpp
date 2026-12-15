@@ -32,6 +32,7 @@ CoefficientsComponent::CoefficientsComponent(AudioPluginAudioProcessor* p)
 
 CoefficientsComponent::~CoefficientsComponent()
 {
+    processor->filterState->removeListener(this);
     coeffTable.setModel(nullptr);
 }
 
@@ -86,8 +87,8 @@ void CoefficientsComponent::paintCell(juce::Graphics& g, int row, int col, int w
 
     juce::String text;
     if (col == 1) text = juce::String(row);
-    if (col == 2) text = juce::String(ffcoeffs[static_cast<size_t>(row)]);
-    if (col == 3) text = juce::String(fbcoeffs[static_cast<size_t>(row)]);
+    if (col == 2) text = valueToString(ffcoeffs[static_cast<size_t>(row)]);
+    if (col == 3) text = valueToString(fbcoeffs[static_cast<size_t>(row)]);
 
     constexpr int padding = 5;
     g.setFont(15.f);
@@ -136,7 +137,7 @@ juce::Component* CoefficientsComponent::refreshComponentForCell(int row, int col
         jassert(col == 3);
         value = fbcoeffs[static_cast<size_t>(row)];
     }
-    label->setText(juce::String(value), juce::dontSendNotification );
+    label->setText(valueToString(value), juce::dontSendNotification );
     return label;
 }
 
@@ -163,6 +164,8 @@ void CoefficientsComponent::onCellChanged(int row, int col, double value)
 
 void CoefficientsComponent::updateFilterState()
 {
+    internalRootProcessing = true;
+
     // Calculate gain scale;
     // check if number of poles >= number of zeros.
     //
@@ -203,30 +206,10 @@ void CoefficientsComponent::updateFilterState()
         return;
     }
 
-    // this->fbcoeffs can be changed while changing filterState for the new this->ffcoeffs.
-    // That's why copying is required.
-    std::vector<double> initFbcoeffs = this->fbcoeffs; 
-
-    if (!isFeedForwardSynchronized)
-    {
-        auto zeros = Solve(this->ffcoeffs);
-
-        while (!processor->filterState->zeros.isEmpty())
-        {
-            auto *r = processor->filterState->zeros.getFirst();
-            processor->filterState->remove(r);
-        }
-
-        for (size_t i=0 ; i< zeros.size(); i++)
-        {
-            auto &r = zeros[i].value;
-            auto &order = zeros[i].order;
-            processor->filterState->add(order, r);
-        }
-    }
+    CoefficientsToRoots::SolutionSet poles;
     if (!isFeedBackSynchronized)
     {
-        auto poles = Solve(initFbcoeffs);
+        poles = Solve(this->fbcoeffs);
 
         // check stability
         auto filterStable = [&]() -> bool {
@@ -234,8 +217,8 @@ void CoefficientsComponent::updateFilterState()
             {
                 const double re = r.real();
                 const double im = r.imag();
-                const double magnitude { std::sqrt ( re * re + im * im) };
-                if ( magnitude >= processor->filterState->maxPoleMagnitude)
+                const double magnitude{ std::sqrt(re * re + im * im) };
+                if (magnitude >= processor->filterState->maxPoleMagnitude)
                     return false;
             }
             return true;
@@ -254,10 +237,32 @@ void CoefficientsComponent::updateFilterState()
             if (!isFeedBackSynchronized)
                 fbcoeffs = fbcoeffsLastSync;
             coeffTable.updateContent();
+            isFeedForwardSynchronized = isFeedBackSynchronized = true;
+            recalculateButton.setEnabled(false);
             return;
         }
+    }
 
+    if (!isFeedForwardSynchronized)
+    {
+        auto zeros = Solve(this->ffcoeffs);
 
+        while (!processor->filterState->zeros.isEmpty())
+        {
+            auto *r = processor->filterState->zeros.getFirst();
+            processor->filterState->remove(r);
+        }
+
+        for (size_t i=0 ; i< zeros.size(); i++)
+        {
+            auto &r = zeros[i].value;
+            auto &order = zeros[i].order;
+            processor->filterState->add(order, r);
+        }
+    }
+
+    if (!isFeedBackSynchronized)
+    {
         size_t prev_sz = static_cast<size_t>(processor->filterState->poles.size());
 
         for (size_t i=0 ; i< poles.size(); i++)
@@ -299,7 +304,19 @@ void CoefficientsComponent::updateFilterState()
     if (gainScale != 1.0)
         gainScaleLabel.setText("Scaled by a factor of " + juce::String(gainScale) + "\n(unlinked from sound & freq. response)", juce::NotificationType::dontSendNotification);
     isFeedBackSynchronized = isFeedForwardSynchronized = true;
+    internalRootProcessing = false;
     recalculateButton.setEnabled(false);
+    updateCoeffTable();
+}
+
+juce::String CoefficientsComponent::valueToString(const double value)
+{
+    int constexpr numberOfDigits = 4;
+    if (!std::isnormal(value))
+        return juce::String(value);
+    if (std::abs(value) < 1.e-3 || std::abs(value) > 1.e6)
+        return juce::String(value, numberOfDigits, true);
+    return juce::String::toDecimalStringWithSignificantFigures(value, numberOfDigits);
 }
 
 void CoefficientsComponent::valueTreePropertyChanged (juce::ValueTree& node, const juce::Identifier& property)
@@ -323,7 +340,8 @@ void CoefficientsComponent::valueTreeChildAdded (juce::ValueTree& node, juce::Va
     juce::ignoreUnused(node);
     juce::ignoreUnused(child);
 
-    updateCoeffTable();
+    if (!internalRootProcessing)
+        updateCoeffTable();
 }
 
 void CoefficientsComponent::valueTreeChildRemoved (juce::ValueTree& node, juce::ValueTree& child, int idx)
@@ -339,7 +357,8 @@ void CoefficientsComponent::valueTreeChildRemoved (juce::ValueTree& node, juce::
         coeffTable.updateContent();
         return;
     }
-    updateCoeffTable();
+    if (!internalRootProcessing)
+        updateCoeffTable();
 }
 
 void CoefficientsComponent::updateCoeffTable()
@@ -348,6 +367,8 @@ void CoefficientsComponent::updateCoeffTable()
         processor->filterState->poles);
     ffcoeffs = RootsToCoefficients::CalculatePolynomialCoefficientsFrom(
         processor->filterState->zeros, static_cast<int>(fbcoeffs.size()));
+    isFeedBackSynchronized = isFeedForwardSynchronized = true;
+    recalculateButton.setEnabled(false);
 
     // When a user changes roots using complex plane editor or loads a preset,
     // gain scale is reset to 1.
