@@ -4,6 +4,10 @@
 
 #include <iostream>
 #define COL_WIDTH 100 // TODO make this value relate to the global UI.
+#define COL1_NAME "Delay"
+#define COL2_NAME "FeedForward"
+#define COL3_NAME "FeedBack"
+
 
 CoefficientsComponent::CoefficientsComponent(AudioPluginAudioProcessor* p)
     : processor(p)
@@ -100,27 +104,23 @@ juce::Component* CoefficientsComponent::refreshComponentForCell(int row, int col
         return nullptr;
 
     // creating new cells
-    auto* label = static_cast<juce::Label*>(existing);
+    auto* label = static_cast<CoefficientCell*>(existing);
     if (!label)
     {
-        // Create a new editable Label restricting user from invalid input
-
-        label = new juce::Label();
-
-        label->onEditorShow = [label] {
-            // restrict input when editor apears
-            if (auto* editor = label->getCurrentTextEditor())
-                editor->setInputRestrictions(0, "0123456789.-");
-            };
+        // Create a new editable Label
+        label = new CoefficientCell(row, (col == 2) ? juce::String(COL2_NAME) : juce::String(COL3_NAME));
 
         // update data when editing finishes
         label->onTextChange = [this, row, col, label]{
             double value = label->getText().getDoubleValue();
             onCellChanged(row, col, value);
-            };
+
+            // accessibility: announce that a cell's value has been changed
+            const juce::String announcement {"Row " + juce::String (label->getRow() + 1) + ", " + label->getColumnName() + ", set to " + juce::String (value) + ". Not applied until Recalculate."};
+            juce::AccessibilityHandler::postAnnouncement (announcement, juce::AccessibilityHandler::AnnouncementPriority::high);
+        };
     }
 
-    label->setEditable(true, true, false);
     label->setColour(juce::Label::outlineColourId, findColour(juce::TableListBox::ColourIds::outlineColourId));
     label->setColour(juce::Label::textColourId, findColour(juce::TableListBox::ColourIds::textColourId));
 
@@ -285,6 +285,8 @@ void CoefficientsComponent::updateFilterState()
     isFeedBackSynchronized = isFeedForwardSynchronized = true;
     internalRootProcessing = false;
     recalculateButton.setEnabled(false);
+
+    juce::AccessibilityHandler::postAnnouncement ("Filter updated successfully", juce::AccessibilityHandler::AnnouncementPriority::high);
 }
 
 void CoefficientsComponent::valueTreePropertyChanged (juce::ValueTree& node, const juce::Identifier& property)

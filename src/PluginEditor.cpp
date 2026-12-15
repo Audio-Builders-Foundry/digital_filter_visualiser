@@ -30,6 +30,9 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
 
   setSize(960, 640);
   setResizeLimits(900, 600, 2000, 2000);
+
+  setWantsKeyboardFocus (false); // explicitly disabled
+
 }
 
 AudioPluginAudioProcessorEditor::~AudioPluginAudioProcessorEditor()

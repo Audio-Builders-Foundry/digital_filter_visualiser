@@ -3,6 +3,7 @@
 #include "FilterState.h"
 #include "CoefficientsToRoots.h"
 #include "DFVComponent.h"
+#include "CoeffCell.h"
 
 #include <vector>
 #include <string>
