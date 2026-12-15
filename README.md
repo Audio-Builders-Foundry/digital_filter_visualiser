@@ -91,14 +91,16 @@ Level slider | Adjust the audio playback level
 
 Use **Right-click** for adding a pole, and **Ctrl+Right-click** for adding a zero.
 
+You can also press the **ADD ZERO** button to add a zero at (1; 0).
+
 - Moving roots:
 
 The **Complex Plane Editor** allows users to move poles and zeros by dragging them.  Poles and zeros can also be merged by dropping them onto one another. Zeros can be dragged outside the unit circle, but poles cannot. 
 
-When you hover over a plot, three mode buttons - **def**, **mag**, and **arg** - appear.
-The **def** mode is enabled by default and allows you to move a root freely in any direction.
-Use **mag** mode to preserve the root's magnitude.
-Use **arg** mode to preserve the root's argument.
+There are three lock modes for moving the roots. Each of them corresponds to a dedicated button.
+The **NONE** mode is enabled by default and allows you to move a root freely in any direction.
+Use **MAGN.** mode to lock the root's magnitude.
+Use **ANGLE** mode to lock the root's argument.
 
 Roots that have a non-zero imaginary part are always created and moved together with their complex-conjugate pairs.
 

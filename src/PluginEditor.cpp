@@ -21,6 +21,7 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
 {
   juce::LookAndFeel::setDefaultLookAndFeel(&lnf);
   buttonPanel.updateColours();
+  complexPlaneComponent.updateColours();
 
   addAndMakeVisible(complexPlaneComponent);
   addAndMakeVisible(coefficients);
