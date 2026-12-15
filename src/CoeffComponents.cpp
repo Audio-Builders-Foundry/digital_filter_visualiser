@@ -283,6 +283,7 @@ void CoefficientsComponent::updateFilterState()
     isFeedBackSynchronized = isFeedForwardSynchronized = true;
     internalRootProcessing = false;
     recalculateButton.setEnabled(false);
+    updateCoeffTable();
 }
 
 juce::String CoefficientsComponent::valueToString(const double value)
