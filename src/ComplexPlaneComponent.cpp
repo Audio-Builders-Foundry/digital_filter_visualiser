@@ -4,10 +4,11 @@ ComplexPlaneComponent::
 ComplexPlaneComponent(AudioPluginAudioProcessor* p)
     : processorRef(*p)
     , editor(p)
-    , defaultInteractionButton("DEF")
-    , constantMagnitudeInteractionButton("MAG")
-    , constantAngleInteractionButton("ARG")
-    , addRootButton("ADD")
+    , lockLabel("Lock", "LOCK:")
+    , defaultInteractionButton("NONE")
+    , constantMagnitudeInteractionButton("MAGN.")
+    , constantAngleInteractionButton("ANGLE")
+    , addRootButton("ADD ZERO (1;0)")
 {
     setName("PLOT");
     
@@ -54,6 +55,7 @@ ComplexPlaneComponent(AudioPluginAudioProcessor* p)
         processorRef.filterState->add(1);
         };
 
+    addAndMakeVisible(lockLabel);
     addAndMakeVisible(defaultInteractionButton);
     addAndMakeVisible(constantMagnitudeInteractionButton);
     addAndMakeVisible(constantAngleInteractionButton);
@@ -82,12 +84,12 @@ resized(void)
 
     DFVComponent::resized();
 
-    
     int y = reducedBounds.getY();
-    defaultInteractionButton.setBounds(reducedBounds.getX(), y, buttonsWidth, buttonsHeight);
+    lockLabel.setBounds(reducedBounds.getX(), y, buttonsWidth, buttonsHeight);
+    defaultInteractionButton.setBounds(lockLabel.getRight(), y, buttonsWidth, buttonsHeight);
     constantMagnitudeInteractionButton.setBounds(defaultInteractionButton.getRight() + padding, y, buttonsWidth, buttonsHeight);
     constantAngleInteractionButton.setBounds(constantMagnitudeInteractionButton.getRight() + padding, y, buttonsWidth, buttonsHeight);
-    addRootButton.setBounds(reducedBounds.getWidth() - buttonsWidth, y, buttonsWidth, buttonsHeight);
+    addRootButton.setBounds(reducedBounds.getWidth() - addButtonWidth, y, addButtonWidth, buttonsHeight);
 
     reducedBounds.removeFromTop(constantMagnitudeInteractionButton.getHeight() + padding);
     int reduce = padding + (int)std::sqrt(innerCornerSize) + 1;
@@ -115,4 +117,9 @@ paint(juce::Graphics& g)
     g.setColour(findColour(DFVLookAndFeel::plotAxesColourId));
     g.drawRoundedRectangle(innerRect.toFloat(), innerCornerSize, 0.25f);
     DFVComponent::paint(g);
+}
+
+void ComplexPlaneComponent::updateColours()
+{
+    lockLabel.setColour(juce::Label::textColourId, findColour(juce::TableHeaderComponent::textColourId));
 }
