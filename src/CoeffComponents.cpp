@@ -306,7 +306,7 @@ void CoefficientsComponent::updateFilterState()
     isFeedBackSynchronized = isFeedForwardSynchronized = true;
     internalRootProcessing = false;
     recalculateButton.setEnabled(false);
-    updateCoeffTable();
+    updateCoeffTable(false);
 }
 
 juce::String CoefficientsComponent::valueToString(const double value)
@@ -361,7 +361,7 @@ void CoefficientsComponent::valueTreeChildRemoved (juce::ValueTree& node, juce::
         updateCoeffTable();
 }
 
-void CoefficientsComponent::updateCoeffTable()
+void CoefficientsComponent::updateCoeffTable(bool resetLabel)
 {
     fbcoeffs = RootsToCoefficients::CalculatePolynomialCoefficientsFrom(
         processor->filterState->poles);
@@ -373,7 +373,8 @@ void CoefficientsComponent::updateCoeffTable()
     // When a user changes roots using complex plane editor or loads a preset,
     // gain scale is reset to 1.
     // In this case it should not be displayed.
-    gainScaleLabel.setText("", juce::NotificationType::dontSendNotification);
+    if (resetLabel)
+        gainScaleLabel.setText("", juce::NotificationType::dontSendNotification);
     coeffTable.updateContent();
 }
 

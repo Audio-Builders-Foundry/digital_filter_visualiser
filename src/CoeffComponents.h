@@ -33,7 +33,7 @@ private:
     AudioPluginAudioProcessor* processor;
 
     void toggleCollapseExpand();
-    void updateCoeffTable();
+    void updateCoeffTable(bool resetLabel = true);
     void onCellChanged(int row, int col, double value);
     void updateFilterState();
     static juce::String valueToString(const double value);
