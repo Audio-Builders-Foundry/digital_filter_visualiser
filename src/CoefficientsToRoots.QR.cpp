@@ -16,7 +16,7 @@ SolutionSet QR::Solve(Coefficients coefs)
     if(degree == 0)
     { return {}; }
 
-   // filter out trailing zeros increasing the order of root at Zero (usually for default poles)
+    // filter out trailing zeros increasing the order of root at Zero (usually for default poles)
     size_t orderAtZero = 0;
     for( int i = static_cast<int>(coefs.size()-1); i >= 0 && std::abs(coefs[(size_t)i]) == 0.0 ; --i)
     {
@@ -36,7 +36,10 @@ SolutionSet QR::Solve(Coefficients coefs)
     if (degree==1)
     {
         // Returing 1 non-zero root + root at (0,0) if any
-        roots.emplace_back(Root{static_cast<c128>(-coefs[coefs.size() - orderAtZero - 1]), 1});
+        auto a = coefs[coefs.size() - orderAtZero - 2];
+        auto b = coefs[coefs.size() - orderAtZero - 1];
+	auto v = -b / a;
+        roots.emplace_back(Root{c128(v, 0), 1});
         return roots;
     }
     else if (degree == 2)
@@ -67,11 +70,13 @@ SolutionSet QR::Solve(Coefficients coefs)
     // build companion Matrix
     std::vector<double> A(degree * degree, 0.0);
     // Build companion matrix (Hessenberg form)
+    size_t lt_idx = coefs.size() - 1 - orderAtZero - degree;
+    auto lt_coeff = coefs[lt_idx];
     for (size_t i=0; i< degree; i++)
     {
         size_t j = i+1;
         size_t coef_idx = coefs.size()-1 - orderAtZero -i;
-        A[i * degree + (degree-1)] = -coefs[coef_idx] / coefs[0];  // fill last column with negative vals of coefs
+        A[i * degree + (degree-1)] = -coefs[coef_idx] / lt_coeff;  // fill last column with negative vals of coefs
         if (i!=degree-1)
         {
             A[j * degree + i] = 1.0;  // fill subdiagonal entries
