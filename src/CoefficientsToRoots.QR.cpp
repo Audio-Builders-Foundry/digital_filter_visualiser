@@ -71,7 +71,7 @@ SolutionSet QR::Solve(Coefficients coefs)
     {
         size_t j = i+1;
         size_t coef_idx = coefs.size()-1 - orderAtZero -i;
-        A[i * degree + (degree-1)] = -coefs[coef_idx];  // fill last column with negative vals of coefs
+        A[i * degree + (degree-1)] = -coefs[coef_idx] / coefs[0];  // fill last column with negative vals of coefs
         if (i!=degree-1)
         {
             A[j * degree + i] = 1.0;  // fill subdiagonal entries
