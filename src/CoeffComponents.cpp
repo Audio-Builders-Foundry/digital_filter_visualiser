@@ -24,6 +24,8 @@ CoefficientsComponent::CoefficientsComponent(AudioPluginAudioProcessor* p)
     recalculateButton.onClick = [this] { this->updateFilterState(); };
     addAndMakeVisible(recalculateButton);
 
+    addAndMakeVisible(gainScaleLabel);
+
     processor->filterState->addListener(this);
     processor->filterState->syncListener(this);
 }
@@ -47,9 +49,11 @@ void CoefficientsComponent::resized()
     DFVComponent::resized();
     // TODO adjust dims and position based on area or neighbor components --> should call something like getChildren() + getName() but seems fragile quering approach
     constexpr int recalculateButtonHeight = 25;
+    constexpr int labelHeight = 35;
     //headerRect.setBounds(area.getX(), area.getY(), static_cast<float>(area.getWidth()), headerHeight);
-    coeffTable.setBounds(reducedBounds.getX(), reducedBounds.getY(), reducedBounds.getWidth(), reducedBounds.getHeight() - recalculateButtonHeight - 3 * padding);
-    recalculateButton.setBounds(reducedBounds.getX() + 4 * padding, coeffTable.getBottom() + 2 * padding, reducedBounds.getWidth() - 8 * padding, recalculateButtonHeight);
+    coeffTable.setBounds(reducedBounds.getX(), reducedBounds.getY(), reducedBounds.getWidth(), reducedBounds.getHeight() - labelHeight - recalculateButtonHeight - 3 * padding);
+    gainScaleLabel.setBounds(reducedBounds.getX(), coeffTable.getBottom() + padding, reducedBounds.getWidth(), labelHeight);
+    recalculateButton.setBounds(reducedBounds.getX() + 4 * padding, gainScaleLabel.getBottom() + padding, reducedBounds.getWidth() - 8 * padding, recalculateButtonHeight);
 }
 
 int CoefficientsComponent::getNumRows()
@@ -162,23 +166,38 @@ void CoefficientsComponent::updateFilterState()
 {
     internalRootProcessing = true;
 
-    auto isNumberOfPolesSufficient = [&]() -> bool {
-        int i = 0;
-        while (i < ffcoeffs.size() && ffcoeffs[i] == 0)
-            i++;
-        int j = 0;
-        while (j < fbcoeffs.size() && fbcoeffs[j] == 0)
-            j++;
-        return j <= i;
-        };
+    // Calculate gain scale;
+    // check if number of poles >= number of zeros.
+    //
+    // After normalization the first non-zero feed-forward and feed-back coefficients will be 1:
+    // the multiplicator goes to the gain coefficient.
+    // It is calculated as the value of the first non-zero feed-forward coefficient
+    // divided by the value of the first non-zero feed-back coefficient.
+    // 
+    // It shouldn't be connected with the gain slider 
+    // not to exceed its boundaries and to prevent blowing up speakers.
 
-    if (!isNumberOfPolesSufficient())
+    double gainScale = 1.0;
+    int i = 0;
+    while (i < ffcoeffs.size() && ffcoeffs[i] == 0)
+        i++;
+    if (i < ffcoeffs.size())
+        gainScale *= ffcoeffs[i];
+    int j = 0;
+    while (j < fbcoeffs.size() && fbcoeffs[j] == 0)
+        j++;
+    if (j < fbcoeffs.size())
+        gainScale /= fbcoeffs[j];
+    const bool isNumberOfPolesSufficient = j <= i;
+
+    if (!isNumberOfPolesSufficient)
     {
         juce::NativeMessageBox::showMessageBoxAsync(
             juce::MessageBoxIconType::WarningIcon,
             "Error",
             "The filter with the given coefficients is non-causal.\nUnable to apply change in coefficients.",
             this);
+        // return to the initial state
         if (!isFeedForwardSynchronized)
             ffcoeffs = ffcoeffsLastSync;
         if (!isFeedBackSynchronized)
@@ -212,6 +231,7 @@ void CoefficientsComponent::updateFilterState()
                 "Error",
                 "The filter with the given coefficients is unstable.\nUnable to apply change in coefficients.",
                 this);
+            // return to the initial state
             if (!isFeedForwardSynchronized)
                 ffcoeffs = ffcoeffsLastSync;
             if (!isFeedBackSynchronized)
@@ -280,10 +300,13 @@ void CoefficientsComponent::updateFilterState()
             }
         }
     }
+
+    if (gainScale != 1.0)
+        gainScaleLabel.setText("Scaled by a factor of " + juce::String(gainScale) + "\n(unlinked from sound & freq. response)", juce::NotificationType::dontSendNotification);
     isFeedBackSynchronized = isFeedForwardSynchronized = true;
     internalRootProcessing = false;
     recalculateButton.setEnabled(false);
-    updateCoeffTable();
+    updateCoeffTable(false);
 }
 
 juce::String CoefficientsComponent::valueToString(const double value)
@@ -338,7 +361,7 @@ void CoefficientsComponent::valueTreeChildRemoved (juce::ValueTree& node, juce::
         updateCoeffTable();
 }
 
-void CoefficientsComponent::updateCoeffTable()
+void CoefficientsComponent::updateCoeffTable(bool resetLabel)
 {
     fbcoeffs = RootsToCoefficients::CalculatePolynomialCoefficientsFrom(
         processor->filterState->poles);
@@ -346,6 +369,12 @@ void CoefficientsComponent::updateCoeffTable()
         processor->filterState->zeros, static_cast<int>(fbcoeffs.size()));
     isFeedBackSynchronized = isFeedForwardSynchronized = true;
     recalculateButton.setEnabled(false);
+
+    // When a user changes roots using complex plane editor or loads a preset,
+    // gain scale is reset to 1.
+    // In this case it should not be displayed.
+    if (resetLabel)
+        gainScaleLabel.setText("", juce::NotificationType::dontSendNotification);
     coeffTable.updateContent();
 }
 
