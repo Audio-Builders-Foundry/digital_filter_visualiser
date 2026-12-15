@@ -297,7 +297,7 @@ void CoefficientsComponent::updateFilterState()
     }
 
     if (gainScale != 1.0)
-        gainScaleLabel.setText("Gain coefficient: " + juce::String(gainScale) + "\n(unlinked from sound & freq. response)", juce::NotificationType::dontSendNotification);
+        gainScaleLabel.setText("Scaled by a factor of " + juce::String(gainScale) + "\n(unlinked from sound & freq. response)", juce::NotificationType::dontSendNotification);
     isFeedBackSynchronized = isFeedForwardSynchronized = true;
     recalculateButton.setEnabled(false);
 }
